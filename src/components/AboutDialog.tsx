@@ -80,7 +80,7 @@ export default function AboutDialog({
                 <h2 id="about-title" className="text-2xl font-bold">
                   About Explorer
                 </h2>
-                <p className="text-sm text-zinc-500">v1.0.0 • Open Source</p>
+                <p className="text-sm text-zinc-500">v1.0.0</p>
               </div>
             </div>
 
@@ -91,13 +91,12 @@ export default function AboutDialog({
               </p>
               <p>
                 Rotate the globe and click a marker to tune in, or use the sidebar to search by
-                station name.
+                station name, song, or artist.
               </p>
               <div className="border-t border-zinc-800 pt-4">
-                <p className="mb-3 text-xs">
+                <p className="text-xs">
                   Press / to search · Space to pause or resume. Nearby follows the map center.
                 </p>
-                <p className="text-xs">Powered by Radio Browser API and Three.js</p>
               </div>
             </div>
 

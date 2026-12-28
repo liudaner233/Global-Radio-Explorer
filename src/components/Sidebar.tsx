@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Loader2, Radio, Search, X, SlidersHorizontal } from 'lucide-react';
 import { getStationIdentity } from '../lib/favorites';
 import { cn } from '../lib/utils';
@@ -8,6 +8,7 @@ import StationListItem from './StationListItem';
 import { stationGenres, getStationGenre } from '../lib/stationGenres';
 import type { NearbyStation } from '../lib/nearbyStations';
 import DiscoveryPanel from './DiscoveryPanel';
+import LiveSongResults from './LiveSongResults';
 import SignalJourney from './SignalJourney';
 
 interface SidebarProps {
@@ -49,6 +50,12 @@ export default function Sidebar({
 }: SidebarProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const selectedId = getStationIdentity(selectedStation);
+  const query = catalog.query.trim();
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (catalog.tab === 'search' && list.current) list.current.scrollTop = 0;
+  }, [catalog.tab, query, catalog.genre]);
+  const showLive = active && catalog.tab === 'search' && query.length >= 2 && query.length <= 120;
   const nearby = catalog.tab === 'nearby';
   const stations = nearby ? (nearbyStations || []).map((item) => item.station) : catalog.stations;
   const loading = nearby ? nearbyStations === null : catalog.loading;
@@ -90,7 +97,7 @@ export default function Sidebar({
       return (
         <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center text-white/30">
           <Search className="h-12 w-12 opacity-20" />
-          <p className="text-sm">Enter a station name to search the catalog.</p>
+          <p className="text-sm">Search by station name, song or artist.</p>
         </div>
       );
     if (stations.length === 0)
@@ -101,7 +108,7 @@ export default function Sidebar({
             {nearby
               ? 'No matching signals near this view yet. Try All or move the globe.'
               : catalog.tab === 'search'
-                ? 'No stations found for this search. Try another keyword.'
+                ? 'No station names match this search.'
                 : 'No stations available right now. Please retry in a moment.'}
           </p>
           {catalog.tab === 'trending' && (
@@ -170,8 +177,8 @@ export default function Sidebar({
           <input
             id="station-search"
             type="text"
-            placeholder="Search stations..."
-            aria-label="Search stations"
+            placeholder="Search stations, songs or artists"
+            aria-label="Search stations, songs or artists"
             value={catalog.query}
             onChange={(event) => catalog.changeQuery(event.target.value)}
             className="w-full rounded-xl border border-white/10 bg-white/[0.035] py-2.5 pl-10 pr-9 text-sm text-white placeholder:text-white/35 transition-colors focus:border-blue-300/40 focus:bg-white/[0.06] focus:outline-none"
@@ -280,7 +287,7 @@ export default function Sidebar({
           {loading ? 'Updating' : `${stations.length} stations`}
         </span>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
+      <div ref={list} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
         {journey && (
           <SignalJourney
             route={journey.route}
@@ -300,6 +307,17 @@ export default function Sidebar({
             onStartJourney={onStartJourney}
           />
         </div>
+        {showLive && (
+          <>
+            <LiveSongResults
+              key={query}
+              query={query}
+              genre={catalog.genre}
+              onSelect={onSelectStation}
+            />
+            <h3 className="px-2 py-1 text-xs font-semibold text-blue-200">Station names</h3>
+          </>
+        )}
         {catalog.tab !== 'discover' && renderStations()}
       </div>
       <div className="flex items-center justify-between border-t border-white/[0.06] px-4 py-2.5 text-[10px] text-white/35">
@@ -309,7 +327,9 @@ export default function Sidebar({
             ? 'Near the map center'
             : catalog.tab === 'discover'
               ? 'Curated by tags'
-              : 'Global signals'}
+              : catalog.tab === 'search'
+                ? 'Station names'
+                : 'Global signals'}
         </span>
         <span>
           {getStationGenre(catalog.genre).label} ·{' '}

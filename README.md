@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/liudaner233/Global-Radio-Explorer/actions/workflows/ci.yml/badge.svg)](https://github.com/liudaner233/Global-Radio-Explorer/actions/workflows/ci.yml)
 
-Explore live radio worldwide on an interactive 3D globe, with day/night lighting, genre discovery, favorites, listening journeys, and responsive audio visualization.
+Explore live radio on an interactive 3D globe. Search for a station, song, or artist to find out what’s on air around the world.
 
 Built with React, TypeScript, and Three.js. Browse the globe, move closer for street-level map detail, and find something new to listen to. An optional local content-analysis service adapts the visualizer to music, speech, and ambient sound.
 
@@ -18,6 +18,7 @@ Built with React, TypeScript, and Three.js. Browse the globe, move closer for st
 
 ### Discover and listen
 
+- **Live song search** — Type a song title or artist to see **On air now** above the station list. Select a result to join the live broadcast. A map pin means the globe can zoom to the station. Expand the list for more matches or refresh it when the songs change.
 - **Search and genres:** combine station-name searches with Pop, Rock, News, Electronic, Jazz, Classical, and other genres. Cached results remain available if a refresh fails.
 - **Nearby and Discover:** browse loaded stations near the map center without granting location access. Discover offers World, Focus, Unwind, and Energy selections, plus sunrise and nighttime filters.
 - **Listening journeys:** build a route of up to six stops across countries, with connections drawn on the globe. Change stations manually through the route, player, or supported system media controls.
@@ -150,6 +151,7 @@ docs/               Feature design and model verification
 
 ## Data and resources
 
+- [Tuneping](https://tuneping.com/docs/) supplies live song matches. While search is open, the browser sends queries of 2–120 characters to Tuneping after a short typing pause. Station reports can be delayed or missing. Station-name search works independently if Tuneping is unavailable or rate-limited.
 - [Radio Browser](https://www.radio-browser.info/): station catalog and metadata.
 - [OpenStreetMap](https://www.openstreetmap.org/copyright): detailed map tiles, subject to its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
 - Natural Earth country boundaries and three-globe example textures: sources and licenses are listed in the [map asset documentation](public/maps/README.md).

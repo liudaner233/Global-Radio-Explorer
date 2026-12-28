@@ -113,13 +113,25 @@ const fetchStations = async (
     ...(tag ? { tag } : {}),
     ...params,
   };
+  return requestStations('search', filters, requestOptions);
+};
+
+export function fetchStationsById(ids: string[], signal: AbortSignal) {
+  return requestStations('byuuid', { uuids: ids.join(',') }, { signal, timeoutMs: 3500 });
+}
+
+async function requestStations(
+  endpoint: string,
+  filters: Record<string, string | number>,
+  options: FetchStationsOptions
+) {
   let lastError: unknown;
 
   for (const baseUrl of RADIO_BROWSER_BASE_URLS) {
     try {
       const payload = await fetchJsonWithTimeout<unknown>(
-        buildSearchUrl(baseUrl, filters),
-        requestOptions
+        buildSearchUrl(new URL(endpoint, baseUrl).href, filters),
+        options
       );
       return parseStationsPayload(payload);
     } catch (error) {
@@ -131,7 +143,7 @@ const fetchStations = async (
   }
 
   throw lastError ?? new Error('Unable to load radio stations.');
-};
+}
 
 export const fetchInitialStations = async (options: FetchStationsOptions = {}) => {
   return fetchStations({}, { ...options, limit: options.limit ?? 200 });

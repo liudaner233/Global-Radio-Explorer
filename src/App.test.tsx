@@ -142,9 +142,7 @@ describe('App', () => {
 
     await userEvent.clear(searchInput);
 
-    expect(
-      await screen.findByText(/Enter a station name to search the catalog/i)
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Search by station name, song or artist/i)).toBeInTheDocument();
     expect(screen.queryByText('World News FM')).not.toBeInTheDocument();
     expect(screen.queryByText('Jazz Nights')).not.toBeInTheDocument();
 
@@ -164,9 +162,7 @@ describe('App', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /results/i }));
 
-    expect(
-      await screen.findByText(/Enter a station name to search the catalog/i)
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Search by station name, song or artist/i)).toBeInTheDocument();
     expect(screen.queryByText('World News FM')).not.toBeInTheDocument();
   });
 
@@ -347,7 +343,9 @@ describe('App', () => {
   it('keeps the interface available while initial station requests are pending', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => {}));
     render(<App />);
-    expect(screen.getByRole('textbox', { name: 'Search stations' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('textbox', { name: 'Search stations, songs or artists' })
+    ).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Show about dialog' }));
     const dialog = screen.getByRole('dialog', { name: 'About Explorer' });
     expect(within(dialog).getByRole('button', { name: 'Got it' })).toHaveFocus();
